@@ -9,8 +9,14 @@ run it once and not again unless the products change.
 Safe to run again: it writes the same records to the same keys, and rebuilds the search index.
 
     uv run python scripts/seed_products.py
+
+On a small database, such as the 30 MB free plan, load only some of the products, and never more than 400. This loads 370. The shoppers' past orders
+always keep their products, and the others are spread evenly over the dataset, so every kind of product is still there:
+
+    uv run python scripts/seed_products.py --limit 370
 """
 
+import argparse
 import asyncio
 import gzip
 import hashlib
@@ -29,6 +35,7 @@ from backend.config import config
 from backend.modules.product.data.product_index import create_product_index, product_index
 
 DATASET_DIRECTORY = Path(__file__).parent.parent / "data" / "dataset" / "products"
+SHOPPERS_FILE = Path(__file__).parent.parent / "data" / "shoppers.json"
 
 # How many products are sent to OpenAI to be turned into vectors in one request
 EMBEDDING_BATCH_SIZE = 100
@@ -119,6 +126,37 @@ def read_dataset() -> list[dict]:
     return products
 
 
+def products_the_orders_need() -> set[int]:
+    """The shoppers' past orders are of some products. Those products must always be in the shop."""
+
+    shoppers = json.loads(SHOPPERS_FILE.read_text())["shoppers"]
+    product_ids = set()
+    for shopper in shoppers:
+        for past_order in shopper["past_orders"]:
+            product_ids.add(past_order["product_id"])
+    return product_ids
+
+
+def pick_products(products: list[dict], limit: int | None) -> list[dict]:
+    """
+    All the products, or only `limit` of them. The products the past orders need are always kept. The rest are spread evenly over
+    the dataset, so a smaller shop still has every kind of product.
+    """
+
+    if limit is None or limit >= len(products):
+        return products
+
+    needed_ids = products_the_orders_need()
+    chosen = [product for product in products if product["product_id"] in needed_ids]
+    others = [product for product in products if product["product_id"] not in needed_ids]
+
+    room_left = max(limit - len(chosen), 0)
+    step = len(others) / room_left if room_left else 0
+    for position in range(room_left):
+        chosen.append(others[int(position * step)])
+    return chosen
+
+
 def unit_hash(product_id: int, salt: str) -> int:
     """A number that depends only on the product and the salt, so the same product always gets the same value."""
 
@@ -148,7 +186,11 @@ def embedding_text(product: dict) -> str:
 
 
 async def main() -> int:
-    products = read_dataset()
+    parser = argparse.ArgumentParser(description="Fill the shop's products and their search index.")
+    parser.add_argument("--limit", type=int, help="load only this many products, for a small database such as the 30 MB free plan")
+    arguments = parser.parse_args()
+
+    products = pick_products(read_dataset(), arguments.limit)
 
     redis = Redis.from_url(config.redis_url)
     try:

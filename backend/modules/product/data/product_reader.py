@@ -1,34 +1,17 @@
 """Reading products for the shop: the records in Redis, what a search returned, and the products to show before anything is typed."""
 
-import asyncio
+import json
 from pathlib import Path
 
 from redisvl.query import CountQuery, FilterQuery
 
 from backend.config import config
 from backend.lib.redis_client import redis_client
-from backend.modules.product.data.redis_search import filter_expression, search_index
+from backend.modules.product.data.redis_search import PRODUCT_PATHS, filter_expression, search_index
 from backend.modules.product.domain.product_filters import ProductFilters
 
-# Everything a product has except its vector, which is large and only the search uses
-PRODUCT_PATHS = [
-    "$.product_id",
-    "$.name",
-    "$.brand",
-    "$.gender",
-    "$.category",
-    "$.sub_category",
-    "$.colours",
-    "$.sizes",
-    "$.usage",
-    "$.season",
-    "$.price",
-    "$.rating",
-    "$.stock_quantity",
-    "$.image_url",
-    "$.description",
-    "$.details",
-]
+# The fields a search returns as JSON text. The others are plain text.
+JSON_FIELDS = {"product_id", "colours", "sizes", "price", "rating", "stock_quantity", "details"}
 
 
 def to_product(document: dict) -> dict:
@@ -37,18 +20,27 @@ def to_product(document: dict) -> dict:
     return {path.removeprefix("$."): values[0] for path, values in document.items() if values}
 
 
-async def load_products(keys: list[str]) -> list[dict]:
-    """The products stored under these keys, in the same order. A key with no product is left out."""
+def product_from_row(row: dict) -> dict:
+    """A product as the page wants it, from a row a search returned. The search returns every value as text, so the numbers and the
+    lists are read from their JSON."""
 
-    documents = await asyncio.gather(*(redis_client.json().get(key, *PRODUCT_PATHS) for key in keys))
-    return [to_product(document) for document in documents if document]
+    product = {}
+    for path in PRODUCT_PATHS:
+        value = row.get(path)
+        if value is None:
+            continue
+        name = path.removeprefix("$.")
+        product[name] = json.loads(value) if name in JSON_FIELDS else value
+    return product
 
 
 async def load_product(product_id: int) -> dict | None:
-    """The product, or None when there is no such product."""
+    """One product, read from its record, or None when there is no such product. Used for a single product: its page, and the cart."""
 
-    products = await load_products([f"shop:product:{product_id}"])
-    return products[0] if products else None
+    document = await redis_client.json().get(f"shop:product:{product_id}", *PRODUCT_PATHS)
+    if not document:
+        return None
+    return to_product(document)
 
 
 def photo_path(product_id: int) -> Path:
@@ -102,26 +94,25 @@ def scores_of(row: dict) -> dict:
 
 
 def to_hits(rows: list[dict]) -> list[dict]:
-    """The key of each product found and its scores, in the order of the rows."""
+    """Each product a search found, with its key and its scores, in the order of the rows."""
 
     hits = []
     for row in rows:
         # A hybrid search returns the key as __key, the other searches as id
         key = row.get("__key") or row["id"]
-        hits.append({"key": key, "scores": scores_of(row)})
+        hits.append({"key": key, "scores": scores_of(row), "product": product_from_row(row)})
     return hits
 
 
-async def list_default_products(filters: ProductFilters, sort: tuple[str, str], offset: int, limit: int) -> tuple[list[str], int]:
-    """The keys of one page of the products that pass the filters, ordered by a field and a direction (ASC or DESC), and how many
-    pass in all."""
+async def list_default_products(filters: ProductFilters, sort: tuple[str, str], offset: int, limit: int) -> tuple[list[dict], int]:
+    """One page of the products that pass the filters, ordered by a field and a direction (ASC or DESC), and how many pass in all."""
 
     expression = filter_expression(filters)
-    query = FilterQuery(expression, return_fields=["name"], sort_by=sort)
+    query = FilterQuery(expression, return_fields=PRODUCT_PATHS, sort_by=sort)
     query.paging(offset, limit)
     rows = await search_index.query(query)
     total = await search_index.query(CountQuery(expression))
-    keys = []
+    products = []
     for row in rows:
-        keys.append(row["id"])
-    return keys, total
+        products.append(product_from_row(row))
+    return products, total

@@ -10,6 +10,27 @@ from backend.modules.product.domain.product_filters import ProductFilters
 
 search_index = product_index(redis_client)
 
+# Everything a product has except its vector, which is large and only the search uses. Every search returns these, so the page can
+# show the products it finds without reading them again.
+PRODUCT_PATHS = [
+    "$.product_id",
+    "$.name",
+    "$.brand",
+    "$.gender",
+    "$.category",
+    "$.sub_category",
+    "$.colours",
+    "$.sizes",
+    "$.usage",
+    "$.season",
+    "$.price",
+    "$.rating",
+    "$.stock_quantity",
+    "$.image_url",
+    "$.description",
+    "$.details",
+]
+
 
 def filter_expression(filters: ProductFilters) -> FilterExpression:
     """Turn what the shopper picked in the sidebar into a filter Redis understands.
@@ -50,7 +71,7 @@ async def text_search(filters: ProductFilters) -> list[dict]:
         text_field_name="name|description",
         stopwords=None,
         num_results=100,
-        return_fields=["name"],
+        return_fields=PRODUCT_PATHS,
     )
     return await search_index.query(query)
 
@@ -72,7 +93,7 @@ async def text_filtered_search(filters: ProductFilters) -> list[dict]:
         stopwords=None,
         filter_expression=filter_expression(filters),
         num_results=100,
-        return_fields=["name"],
+        return_fields=PRODUCT_PATHS,
     )
     return await search_index.query(query)
 
@@ -93,7 +114,7 @@ async def vector_search(filters: ProductFilters) -> list[dict]:
         vector=await embed_text(text),
         vector_field_name="embedding",
         num_results=100,
-        return_fields=["name"],
+        return_fields=PRODUCT_PATHS,
         return_score=True,
     )
     return await search_index.query(query)
@@ -115,7 +136,7 @@ async def vector_filtered_search(filters: ProductFilters) -> list[dict]:
         vector_field_name="embedding",
         filter_expression=filter_expression(filters),
         num_results=100,
-        return_fields=["name"],
+        return_fields=PRODUCT_PATHS,
         return_score=True,
     )
     return await search_index.query(query)
@@ -139,7 +160,7 @@ async def range_search(filters: ProductFilters) -> list[dict]:
         filter_expression=filter_expression(filters),
         distance_threshold=0.7,
         num_results=100,
-        return_fields=["name"],
+        return_fields=PRODUCT_PATHS,
         return_score=True,
     )
     return await search_index.query(query)
@@ -174,7 +195,7 @@ async def hybrid_search(filters: ProductFilters) -> list[dict]:
         yield_vsim_score_as="vector_similarity",
         yield_combined_score_as="combined_score",
         num_results=100,
-        return_fields=["__key"],
+        return_fields=["__key", *PRODUCT_PATHS],
     )
     return await search_index.query(query)
 

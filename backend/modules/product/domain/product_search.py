@@ -3,7 +3,7 @@
 import time
 from dataclasses import dataclass
 
-from backend.modules.product.data.product_reader import list_default_products, load_products, to_hits
+from backend.modules.product.data.product_reader import list_default_products, to_hits
 from backend.modules.product.data.redis_search import search
 from backend.modules.product.domain.product_filters import ProductFilters
 
@@ -51,20 +51,17 @@ async def search_products(filters: ProductFilters, sort: str = DEFAULT_SORT, off
         if sort in SORTS:
             # Another order than the best match: sort everything the search found, then take the page
             field, direction = SORTS[sort]
-            keys = [hit["key"] for hit in hits]
-            found = await load_products(keys)
+            found = [hit["product"] for hit in hits]
             descending = direction == "DESC"
             sorted_products = sorted(found, key=lambda product: product[field], reverse=descending)
             products = sorted_products[page_start:page_end]
         else:
             page_hits = hits[page_start:page_end]
-            keys = [hit["key"] for hit in page_hits]
-            products = await load_products(keys)
+            products = [hit["product"] for hit in page_hits]
     else:
         command = "FT.SEARCH"
         default_sort = SORTS.get(sort, SORTS["rating"])
-        keys, total = await list_default_products(filters, default_sort, offset, limit)
-        products = await load_products(keys)
+        products, total = await list_default_products(filters, default_sort, offset, limit)
 
     duration = (time.perf_counter() - started) * 1000
 

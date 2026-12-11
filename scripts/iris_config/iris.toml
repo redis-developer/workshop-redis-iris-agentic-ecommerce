@@ -1,0 +1,4 @@
+# The profile the iris command line tool uses to talk to Redis Cloud.
+# The keys are not kept here: the setup script passes them in as environment variables.
+[profiles.cloud]
+kind = "cloud"

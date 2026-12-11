@@ -1,0 +1,37 @@
+{
+  "name": "shopper_preference",
+  "description": "Lasting shopping preferences and standing instructions for a shopper",
+  "prompt": "Extract a shopper preference only when the shopper explicitly states something stable about themselves: an interest, a size, a favourite brand, something they do not want to be shown, their budget, or a standing instruction. Record a standing instruction only when the shopper says it applies every time, and write it as a short rule the assistant can follow, such as \"only show women's ranges\". Ignore transient task details, which belong to the current session only: what they are searching for or about to buy, the occasion they are shopping for, a price limit for one search, and what is in their cart or their orders. Do not infer a preference from what the shopper only asked about. Do keep what they say they liked or disliked about something they bought or tried: a brand, fit, material or feature they liked is an interest or a favourite brand, and what they did not like goes under unwanted.",
+  "fields": [
+    {
+      "name": "interests",
+      "type": "list[str]",
+      "description": "Interests from this list: casual, formal, sports, streetwear, ethnic, outdoor"
+    },
+    {
+      "name": "sizes",
+      "type": "list[str]",
+      "description": "Sizes the shopper has stated, such as \"tops M\", \"bottoms 32\" or \"shoes 9\""
+    },
+    {
+      "name": "favourite_brands",
+      "type": "list[str]",
+      "description": "Brands the shopper likes"
+    },
+    {
+      "name": "unwanted",
+      "type": "list[str]",
+      "description": "Anything the shopper does not want to be shown: a colour, material, fit, pattern or brand, such as \"yellow\", \"polyester\" or \"oversized\""
+    },
+    {
+      "name": "budget",
+      "type": "str",
+      "description": "One of low, mid or high"
+    },
+    {
+      "name": "standing_instructions",
+      "type": "list[str]",
+      "description": "Rules to apply every time, such as \"only show women's ranges\" or \"avoid anything that needs dry cleaning\""
+    }
+  ]
+}

@@ -52,35 +52,56 @@ Each step below gives you values for `.env`. You only need real values for steps
 
 ### 1. OpenAI API key
 
-Create a key on the [OpenAI API keys page](https://platform.openai.com/api-keys). This is your `OPENAI_API_KEY`.
+Ask the workshop instructor to provide you with one, or create a key on the [OpenAI API keys page](https://platform.openai.com/api-keys). This is your `OPENAI_API_KEY`.
 
 ### 2. Redis database
 
 Follow [Set up a Redis database](docs/setup/redis-database-setup.md). It gives you `REDIS_URL`.
 
-Now [seed some preliminary data](#seed-some-preliminary-data) (products first, then shoppers). The next steps need those records to exist.
+### 3. Redis Iris
 
-### 3. Redis Agent Memory
+The shop uses five Redis Iris services: Agent Memory, Agent Playbooks, Intent Router, Context Gateway and Lens.
 
-Follow [Set up Redis Agent Memory](docs/setup/redis-agent-memory-setup.md). It gives you `IRIS_AGENT_MEMORY_URL`, `IRIS_AGENT_MEMORY_STORE_ID` and `IRIS_AGENT_MEMORY_API_KEY`.
+Set them up in one of two ways.
 
-### 4. Redis Agent Playbooks
+#### Option 1: Set up all Redis Iris services automatically
 
-Follow [Set up Redis Agent Playbooks](docs/setup/redis-agent-playbooks-setup.md). It gives you `IRIS_AGENT_PLAYBOOKS_URL`, `IRIS_AGENT_PLAYBOOKS_PLAYBOOK_ID` and `IRIS_AGENT_PLAYBOOKS_API_KEY`.
+1. In the [Redis Cloud console](https://cloud.redis.io/), open **Access Management → API Keys**. Copy the **API account key**, and create an **API user key** (it is shown only once). Put them in your `.env`:
 
-### 5. Redis Intent Router
+   ```text
+   REDIS_API_ACCOUNT_KEY=your_api_account_key
+   REDIS_API_USER_KEY=your_api_user_key
+   ```
+2. Run it with the ID of your database:
 
-Follow [Set up Redis Intent Router](docs/setup/redis-intent-router-setup.md). It gives you `IRIS_INTENT_ROUTER_URL`, `IRIS_INTENT_ROUTER_ID` and `IRIS_INTENT_ROUTER_API_KEY`.
+   ```bash
+   uv run python scripts/create_iris_services.py --database-id <database-id>
+   ```
 
-### 6. Redis Context Gateway
+   **With Docker:**
 
-Follow [Set up Redis Context Gateway](docs/setup/redis-context-gateway-setup.md). It gives you `IRIS_CONTEXT_GATEWAY_URL`, `IRIS_CONTEXT_GATEWAY_ID` and `IRIS_CONTEXT_GATEWAY_API_KEY`. Do this after you have seeded the shop.
+   ```bash
+   docker compose run --rm app python scripts/create_iris_services.py --database-id <database-id>
+   ```
 
-### 7. Redis Lens
+This will spin-up the Redis Iris services - Agent Memory, Agent Playbooks, Intent Router and Context Gateway for you, and fill in their values in your `.env`.
 
-Follow [Set up Redis Lens](docs/setup/redis-lens-setup.md). It gives you `IRIS_LENS_ENDPOINT` and `IRIS_LENS_API_KEY`.
+#### Option 2: Manual setup via Redis Cloud Console
 
-### 8. Check it
+Follow the guide for each service. Each one adds its own values to your `.env`:
+
+| Service | What it does | Values it adds to `.env` | Set up by hand |
+|---|---|---|---|
+| Agent Memory | Remembers the conversation and what each shopper likes | `IRIS_AGENT_MEMORY_URL`, `IRIS_AGENT_MEMORY_STORE_ID`, `IRIS_AGENT_MEMORY_API_KEY` | [Guide](docs/setup/redis-agent-memory-setup.md) |
+| Agent Playbooks | Holds the shop's approved answers and procedures | `IRIS_AGENT_PLAYBOOKS_URL`, `IRIS_AGENT_PLAYBOOKS_PLAYBOOK_ID`, `IRIS_AGENT_PLAYBOOKS_API_KEY` | [Guide](docs/setup/redis-agent-playbooks-setup.md) |
+| Intent Router | Works out what each message is about | `IRIS_INTENT_ROUTER_URL`, `IRIS_INTENT_ROUTER_ID`, `IRIS_INTENT_ROUTER_API_KEY` | [Guide](docs/setup/redis-intent-router-setup.md) |
+| Context Gateway | Gives the assistant tools to read the shop's data | `IRIS_CONTEXT_GATEWAY_URL`, `IRIS_CONTEXT_GATEWAY_ID`, `IRIS_CONTEXT_GATEWAY_API_KEY` | [Guide](docs/setup/redis-context-gateway-setup.md) |
+
+#### Optionally - setup Iris Lens
+
+Set up Iris Lens by following [Set up Redis Lens](docs/setup/redis-lens-setup.md). It shows what the assistant did in each turn, and gives you `IRIS_LENS_ENDPOINT` and `IRIS_LENS_API_KEY`.
+
+### 4. Check it
 
 ```bash
 uv run python scripts/check.py
@@ -113,6 +134,18 @@ docker compose run --rm app python scripts/seed_products.py
 ```
 
 This reads the dataset in `data/dataset/products` and turns every product into a vector with OpenAI, so it is slow. It needs a real `OPENAI_API_KEY` and `REDIS_URL`.
+
+**On the free plan?** Load only some of the products, not more than 400:
+
+```bash
+uv run python scripts/seed_products.py --limit 370
+```
+
+With Docker:
+
+```bash
+docker compose run --rm app python scripts/seed_products.py --limit 370
+```
 
 ### 2. The shoppers and their orders
 
