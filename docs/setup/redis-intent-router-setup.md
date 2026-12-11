@@ -33,4 +33,4 @@ Copy the **Endpoint** (`IRIS_INTENT_ROUTER_URL`) and the **Router ID** (`IRIS_IN
 
 ## You add no intents by hand
 
-The seed script (`scripts/seed_iris.py`) adds the shop's intents, such as `search_products`, `order_status` and `off_topic`, each with example messages. The console cannot set what an intent leads to, so the script does it through the API. After it runs, you can see the intents on the router's **Intents** tab, and try a message with **Try a query**.
+The seed script (`scripts/seed_intents.py`) adds the shop's intents, such as `search_products`, `order_status` and `off_topic`, each with example messages. The console cannot set what an intent leads to, so the script does it through the API. After it runs, you can see the intents on the router's **Intents** tab, and try a message with **Try a query**.

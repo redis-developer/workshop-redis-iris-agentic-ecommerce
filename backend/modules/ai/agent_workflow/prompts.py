@@ -1,8 +1,4 @@
-"""What the model is told: the instructions, and the conversation put together for it."""
-
-from langchain_core.messages import AIMessage, HumanMessage
-
-from backend.modules.ai.agent_memory.session_memory import Conversation
+"""What the model is told: the instructions."""
 
 SYSTEM_PROMPT = """You are the shopping assistant of RediToWear, a fashion shop. Prices are in rupees (₹).
 
@@ -19,22 +15,6 @@ tool finds nothing, say so. The shopper sees the products you found as cards nex
 """
 
 REFUSAL = "I can only help with shopping here: finding products, your cart, your orders and what you like. Is there anything in the shop I can do for you?"
-
-# How many of the latest messages of the conversation the model is given
-MAX_MESSAGES_IN_PROMPT = 10
-
-
-def history_for_prompt(conversation: Conversation) -> list[HumanMessage | AIMessage]:
-    """What the model is given of the conversation so far: the latest messages."""
-
-    history = []
-    for message in conversation["messages"][-MAX_MESSAGES_IN_PROMPT:]:
-        if message["role"] == "user":
-            history.append(HumanMessage(message["content"]))
-        else:
-            history.append(AIMessage(message["content"]))
-    return history
-
 
 def build_system_prompt(memories: list[dict], summary: str | None, playbook: str | None) -> str:
     """The instructions, followed by what we remember about the shopper, the guidance from the playbook, and the summary of the

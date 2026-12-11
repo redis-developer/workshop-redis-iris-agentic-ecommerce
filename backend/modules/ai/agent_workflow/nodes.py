@@ -1,11 +1,16 @@
-"""What each step of a turn does. The order they run in, and where the turn branches, is in graph.py.
+# %% [markdown]
+# # What each step of a turn does
+#
+# One function for each step. `graph.py` says the order they run in, and where the turn branches. A step takes the state of the turn and
+# returns what it adds to it. It can also write one line about what it did with `get_stream_writer()`, and the page shows it.
+# Everything else about a step, such as its name and how long it took, is reported for it (see `stream_events.py`).
+#
+# A step that is not written yet says "Not implemented yet" and changes nothing, so the turn carries on without it.
+#
+# - **Exercise 4B:** `recall_memories`, which runs before the assistant.
 
-A step takes the state of the turn and returns what it adds to it. It can also write one line about what it did with
-`get_stream_writer()`, and the page shows it. Everything else about a step, such as its name and how long it took, is reported
-for it (see stream_events.py).
 
-A step that is not written yet says "Not implemented yet" and changes nothing, so the turn carries on without it."""
-
+# %%
 import asyncio
 
 from langchain_core.messages import SystemMessage
@@ -23,9 +28,8 @@ from backend.modules.ai.providers.openai.chat_model import chat_model
 # The tools the model can call
 tools = [*shop_tools, *memory_tools]
 
-# ---------- the steps of a turn ----------
 
-
+# %%
 async def match_intent(state: AgentState):
     """
     Work out what the shopper wants, with the Intent Router: "off_topic", "shop_policy", "search_products" and so on. The graph uses
@@ -53,6 +57,25 @@ async def answer_policy(state: AgentState):
     return {}
 
 
+# %% [markdown]
+# ## Exercise 4B: recall memories before the assistant runs
+#
+# **What to do:** write `recall_memories`: before the assistant runs, look up what we know about the shopper, and return it as
+# `long_term_memories`.
+#
+# - Search with `search_long_term_memory` (Exercise 4A), twice: once for what the shopper just said, and once for their lasting
+#   preferences (sizes, brands, budget, what to avoid), found by the type `shopper_preference`. A message such as "hey" would not
+#   match their preferences by meaning, so they are looked up by type.
+# - The two searches do not depend on each other, so run them together with `asyncio.gather`.
+# - The same memory can come from both searches: keep each one once, and keep at most 10.
+# - Return them as `long_term_memories`: a list of entries, each with an `id` and a `text`. The assistant puts them in its prompt.
+# - Say what you found with `get_stream_writer()({"summary": ..., "info": ...})`.
+# - A memory outage must not stop the turn: carry on without memories.
+#
+# Try it: sign in as `ashwin`, say "hey" and ask for running shoes. The assistant already knows his sizes and brands.
+
+
+# %%
 async def recall_memories(state: AgentState):
     """
     Before the model runs, look up what we already know about the shopper. They are then in the prompt from the start, so the
@@ -67,26 +90,59 @@ async def recall_memories(state: AgentState):
     it carries on without memories.
     """
 
-    try:
-        by_meaning = search_long_term_memory(user_id=state["user_id"], query=state["message"], limit=8)
-        preferences = search_long_term_memory(user_id=state["user_id"], query="what the shopper likes, wears and wants to avoid", memory_type="shopper_preference", limit=10)
-        by_meaning_found, preferences_found = await asyncio.gather(by_meaning, preferences)
-        found = by_meaning_found + preferences_found
-    except Exception:
-        found = []
+    get_stream_writer()({"summary": "Not implemented yet", "info": ""})
 
-    memories_by_id = {}
-    for memory in found:
-        memories_by_id[memory["id"]] = memory
-    memories = list(memories_by_id.values())[:10]
+    # TODO start (Exercise 4B): search the shopper's memories with `search_long_term_memory`, and return them as `long_term_memories`.
+    # Until you write this, the assistant does not know the shopper before they ask.
 
-    texts = []
-    for memory in memories:
-        texts.append(memory["text"])
-    get_stream_writer()({"summary": f"Used {plural(len(memories), 'thing')} I remember about you", "info": " | ".join(texts) or "Nothing found"})
-    return {"long_term_memories": memories}
+    return {}
+
+    # TODO end (Exercise 4B)
 
 
+# %% [markdown]
+# <details>
+# <summary>Show solution</summary>
+#
+# ```python
+# async def recall_memories(state: AgentState):
+#     """
+#     Before the model runs, look up what we already know about the shopper. They are then in the prompt from the start, so the
+#     assistant does not have to ask for them. Two lookups, merged:
+#
+#     - the memories closest in meaning to what they just said;
+#     - their durable preferences (sizes, brands, budget, what to avoid), found by type and never left to similarity, because a message
+#       such as "hey" or "show me shirts" would not match them.
+#
+#     The two lookups do not depend on each other, so they run together. The same memory can come from both, so each one is kept
+#     once, and the list is capped. A memory outage must not stop the turn:
+#     it carries on without memories.
+#     """
+#
+#     try:
+#         by_meaning = search_long_term_memory(user_id=state["user_id"], query=state["message"], limit=8)
+#         preferences = search_long_term_memory(user_id=state["user_id"], query="what the shopper likes, wears and wants to avoid", memory_type="shopper_preference", limit=10)
+#         by_meaning_found, preferences_found = await asyncio.gather(by_meaning, preferences)
+#         found = by_meaning_found + preferences_found
+#     except Exception:
+#         found = []
+#
+#     memories_by_id = {}
+#     for memory in found:
+#         memories_by_id[memory["id"]] = memory
+#     memories = list(memories_by_id.values())[:10]
+#
+#     texts = []
+#     for memory in memories:
+#         texts.append(memory["text"])
+#     get_stream_writer()({"summary": f"Used {plural(len(memories), 'thing')} I remember about you", "info": " | ".join(texts) or "Nothing found"})
+#     return {"long_term_memories": memories}
+# ```
+#
+# </details>
+
+
+# %%
 async def look_up_playbook(state: AgentState):
     """
     Fetch what the shop wants the model to follow for this request, from Agent Playbooks: the returns FAQ and the returns Skill for a

@@ -11,3 +11,5 @@ __pycache__
 .DS_Store
 # The products and their photos are mounted into the container, so they do not need to be sent to build the image
 data
+.solve-backup
+build

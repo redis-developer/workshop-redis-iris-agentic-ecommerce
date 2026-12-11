@@ -22,11 +22,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))  # so this file can import `backend` when it is run directly
 
-from redis.asyncio import Redis  # noqa: E402
-from redisvl.utils.vectorize import OpenAITextVectorizer  # noqa: E402
+from redis.asyncio import Redis
+from redisvl.utils.vectorize import OpenAITextVectorizer
 
-from backend.config import config  # noqa: E402
-from backend.modules.product.data.product_index import create_product_index, product_index  # noqa: E402
+from backend.config import config
+from backend.modules.product.data.product_index import create_product_index, product_index
 
 DATASET_DIRECTORY = Path(__file__).parent.parent / "data" / "dataset" / "products"
 

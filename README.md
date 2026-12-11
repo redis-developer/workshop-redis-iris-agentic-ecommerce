@@ -1,14 +1,13 @@
 # Redis Iris Workshop: Agentic E-commerce
 
-Learn to build context-aware agents that reuse knowledge, scale with demand, and cut production costs
+Learn to build context-aware agents that reuse knowledge, scale with demand, and cut production costs.
 
 ## Table of contents
 
 - [Introduction](#introduction)
 - [Set up](#set-up)
 - [Set environment variables](#set-environment-variables)
-- [Scripts](#scripts)
-- [Seed the data](#seed-the-data)
+- [Seed some preliminary data](#seed-some-preliminary-data)
 - [Run the application](#run-the-application)
 - [Workshop instructions](#workshop-instructions)
 - [Resources](#resources)
@@ -59,7 +58,7 @@ Create a key on the [OpenAI API keys page](https://platform.openai.com/api-keys)
 
 Follow [Set up a Redis database](docs/setup/redis-database-setup.md). It gives you `REDIS_URL`.
 
-Now [seed the shop](#seed-the-data) (products first, then shoppers). The next steps need those records to exist.
+Now [seed some preliminary data](#seed-some-preliminary-data) (products first, then shoppers). The next steps need those records to exist.
 
 ### 3. Redis Agent Memory
 
@@ -95,21 +94,11 @@ docker compose run --rm app python scripts/check.py
 
 It tests OpenAI, your Redis database and each Iris service, and says what is missing or wrong.
 
-## Scripts
+## Seed some preliminary data
 
-All of them are in the `scripts/` folder, and you run each one with `uv run python scripts/<name>.py`. With Docker, run it as `docker compose run --rm app python scripts/<name>.py`.
+The shop needs its products and its shoppers before it can start. Run these two in order. Each one prints what it did, and each is safe to run again.
 
-| Script | What it does | When to run it |
-|---|---|---|
-| [`check.py`](scripts/check.py) | Checks that OpenAI, Redis and every Iris service can be reached, and says what is wrong. | After you fill in `.env`, and any time something stops working. |
-| [`seed_products.py`](scripts/seed_products.py) | Writes the products to Redis, turns each one into a vector, and creates the product search index. This is the slow one. | Once, first. Again only if the products change. |
-| [`seed_shoppers.py`](scripts/seed_shoppers.py) | Writes the shoppers with empty carts, their past orders, and the order search index. | After `seed_products.py`. It is quick, and it is safe to run again to put the shoppers back as they began. |
-| [`seed_agent_memory.py`](scripts/seed_agent_memory.py) | Gives each shopper a long-term memory of their preferences (sizes, brands, budget), so the assistant knows them from the first message. | After you have set up Agent Memory and added the `shopper_preference` memory type. |
-| [`seed_iris.py`](scripts/seed_iris.py) | Publishes the shop's intents to the Intent Router, and its FAQs and Skills to Agent Playbooks. | After you have set up the Intent Router and Agent Playbooks. |
-
-## Seed the data
-
-Run these in order. Each one prints what it did, and each is safe to run again.
+The other seeds are run later, inside the exercises that need them. Short of time? You can [seed everything at once](docs/scripts.md#seed-everything-at-once). All the scripts are described in [docs/scripts.md](docs/scripts.md).
 
 ### 1. The products
 
@@ -139,34 +128,6 @@ docker compose run --rm app python scripts/seed_shoppers.py
 
 This gives you three shoppers, each with an empty cart and one or two past orders (delivered, shipped or returned). Orders you place in the app stay in Redis when you run it again.
 
-### 3. The shoppers' memories
-
-```bash
-uv run python scripts/seed_agent_memory.py
-```
-
-With Docker:
-
-```bash
-docker compose run --rm app python scripts/seed_agent_memory.py
-```
-
-Add `--reset` to delete these shoppers' memories first and add them again. It never touches anyone else's memories.
-
-### 4. The intents, FAQs and Skills
-
-```bash
-uv run python scripts/seed_iris.py
-```
-
-With Docker:
-
-```bash
-docker compose run --rm app python scripts/seed_iris.py
-```
-
-You can see what it published in the Intent Router and Agent Playbooks consoles.
-
 ## Run the application
 
 ### Start the app (with Docker)
@@ -193,7 +154,7 @@ You spend your time on the Redis Iris code. The rest of the shop is already writ
 
 To see how the pieces fit together, and which ones each exercise adds, open the [architecture diagram](frontend/architecture.html). With the app running, it is at http://localhost:3000/architecture.html.
 
-### How to work on the files (your choice)
+### How to work on the files
 
 **In your own editor.** Open the files from the tables, edit them and save. The running app only sees what you save, and `--reload` restarts it when you do.
 
@@ -210,72 +171,162 @@ Right-click an exercise file and choose **Open With → Notebook**. When it asks
 
 #### Part 1: Agent memory
 
-| Exercise | What to do | Relevant files |
-|---|---|---|
-| 1. See what no memory looks like | Run the app and watch it forget | none |
-| 2. Session memory | Remember the conversation so far | [`session_memory.py`](backend/modules/ai/agent_memory/session_memory.py), [`index.py`](backend/modules/ai/agent_workflow/index.py), [`prompts.py`](backend/modules/ai/agent_workflow/prompts.py) |
-| 3. Save a long-term memory | Let the model save a lasting fact about the shopper | [`long_term_memory.py`](backend/modules/ai/agent_memory/long_term_memory.py), [`memory_tools.py`](backend/modules/ai/agent_workflow/tools/memory_tools.py) |
-| 4. Recall memories | Look up what we know about the shopper before the model runs | [`long_term_memory.py`](backend/modules/ai/agent_memory/long_term_memory.py), [`nodes.py`](backend/modules/ai/agent_workflow/nodes.py) |
+| Exercise | What to do |
+|---|---|
+| 1. See what no memory looks like | Run the app and watch it forget |
+| 2. Session memory | Remember the conversation so far |
+| 3. Save a long-term memory | Let the model save a lasting fact about the shopper |
+| 4. Recall memories | Look up what we know about the shopper before the model runs |
 
 #### Part 2: Context Gateway
 
-| Exercise | What to do | Relevant files |
-|---|---|---|
-| 5. Generate tools with the Context Gateway, and expose the approved ones to the agent | Initialize the Context Gateway and view the tools it generates, then approve only the product catalog tools and give them to the agent | [`tools.py`](backend/modules/ai/context_gateway/tools.py), [`print_gateway_tools.py`](scripts/print_gateway_tools.py) |
+| Exercise | What to do |
+|---|---|
+| 5. Use Context Gateway to make the data in Redis available as tools to your agent | Initialize the Context Gateway and view the tools it generates, then approve only the product catalog tools and give them to the agent |
 
 ### Exercises
 
 Where to write: look for `# TODO` in the files.
 
-#### Exercise 1: see what no memory looks like
+Stuck? You have two ways to get the solution:
+
+- **Copy it from the file.** Under each step there is a collapsed **Show solution** block with the finished code. Open it and copy what you need. It shows when you open the file as a notebook in JupyterLab, or in VS Code's notebook view.
+- **Run `./solve`.** Each step gives a `./solve` command. It saves your version of the files in `.solve-backup/`, then copies the finished code over them. A solution includes what the earlier steps in the same file did, so run them in order if you skip one. `./solve all` runs every step. On Windows, run it as `python solve 2a`. With Docker, run it as `docker compose run --rm app ./solve 2a`.
+
+#### Exercise 1: See what no memory looks like
 
 Nothing to write. Run the app, sign in as `ashwin` and open the assistant. Say "I wear size 9 shoes". Then open the **Memory** tab, press **Start a new conversation**, and ask "what shoe size do I wear?". The assistant has no idea what you mean. Without memory, every conversation starts from nothing.
 
 ---
 
-#### Exercise 2: session memory
+#### Exercise 2: Session memory
 
 Make the assistant remember the conversation so far.
 
-1. **Step A.** Add each message to the session in Redis Agent Memory, and read the conversation back.
-2. **Step B.** Before each model call, put the conversation so far into the prompt. Ask "which shoes did you just show me?" to try it. Then change how many of the latest messages the model gets, and watch what it forgets.
+1. **Step A.** Read the session back from Redis Agent Memory, and add each message to it.
+
+   File: [`agent_memory/session_memory.py`](backend/modules/ai/agent_memory/session_memory.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 2a`
+   - With Docker: `docker compose run --rm app ./solve 2a`
+2. **Step B.** Load the conversation before the assistant runs, and save the turn after it. Give the model the latest messages, so it sees what was said. Ask "which shoes did you just show me?" to try it. Then change how many of the latest messages the model gets, and watch what it forgets.
+
+   File: [`agent_workflow/index.py`](backend/modules/ai/agent_workflow/index.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 2b`
+   - With Docker: `docker compose run --rm app ./solve 2b`
+
+Full solution:
+
+- `./solve 2`
+- With Docker: `docker compose run --rm app ./solve 2`
 
 ---
 
-#### Exercise 3: save a long-term memory
+#### Exercise 3: Save a long-term memory
 
 Make a lasting fact outlive the conversation.
 
-1. **Step A.** Create a long-term memory with its text, its owner (the shopper), a type and topics.
-2. **Step B.** Write the `save_memory` tool and give it to the assistant, by adding it to the `memory_tools` list at the bottom of its file. Say "I wear size M in tops", then open the **Memory** tab.
+First, let's create long-term memories for a few sample shoppers. This writes the preferences (sizes, brands, budget) of each of the three shoppers:
+
+```bash
+uv run python scripts/seed_agent_memory.py
+```
+
+With Docker:
+
+```bash
+docker compose run --rm app python scripts/seed_agent_memory.py
+```
+
+1. **Step A.** Write a function to save a user preference to long-term memory.
+
+   File: [`agent_memory/long_term_memory.py`](backend/modules/ai/agent_memory/long_term_memory.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 3a`
+   - With Docker: `docker compose run --rm app ./solve 3a`
+2. **Step B.** Expose that function as a tool, and provide it to the assistant by adding it to the `memory_tools` list at the bottom of its file. Say "I wear size M in tops", then check the new memory in the Agent Memory console in Redis Cloud.
+
+   File: [`tools/memory_tools.py`](backend/modules/ai/agent_workflow/tools/memory_tools.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 3b`
+   - With Docker: `docker compose run --rm app ./solve 3b`
+
+Full solution:
+
+- `./solve 3`
+- With Docker: `docker compose run --rm app ./solve 3`
 
 ---
 
-#### Exercise 4: recall memories
+#### Exercise 4: Recall memories
 
 Instead of waiting for the model to ask, look up what we know about the shopper before the model runs, so it has their sizes and brands from the first word.
 
-1. **Step A.** Search a shopper's long-term memories by meaning, only their own, with an optional memory type.
-2. **Step B.** Write `recall_memories` in `nodes.py`. It searches for what the shopper just said, and for their lasting preferences, at the same time. Sign in as `ashwin`, say "hey" and ask for running shoes, and see that the assistant already knows his sizes and brands. Then try signing in with your own name.
+1. **Step A.** Write a function to search a shopper's long-term memories by meaning. It looks only at this shopper's memories, and can look at one memory type only.
+
+   File: [`agent_memory/long_term_memory.py`](backend/modules/ai/agent_memory/long_term_memory.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 4a`
+   - With Docker: `docker compose run --rm app ./solve 4a`
+2. **Step B.** Use that function in `recall_memories` in `nodes.py`, so the memories are in the prompt before the assistant runs. It searches for what the shopper just said, and for their lasting preferences, at the same time. Sign in as `ashwin`, say "hey" and ask for running shoes, and see that the assistant already knows his sizes and brands. Then try signing in with your own name.
+
+   File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 4b`
+   - With Docker: `docker compose run --rm app ./solve 4b`
+
+Full solution:
+
+- `./solve 4`
+- With Docker: `docker compose run --rm app ./solve 4`
 
 ---
 
-#### Exercise 5: generate tools with the Context Gateway, and expose the approved ones to the agent
+#### Exercise 5: Use Context Gateway to make the data in Redis available as tools to your agent
 
 The Context Gateway builds tools from the shop's data model. You choose which of them the assistant can use.
 
-1. **Step A.** Initialize the Context Gateway and view the tools it generates. Write `print_gateway_tools`, then run it:
+1. **Step A.** Initialize the Context Gateway and view the tools it generates. Write `print_gateway_tools`, then run the cell under it.
+
+   File: [`context_gateway/tools.py`](backend/modules/ai/context_gateway/tools.py)
+
+   From a terminal:
 
    ```bash
-   uv run python scripts/print_gateway_tools.py
+   uv run python -m backend.modules.ai.context_gateway.tools
    ```
 
    With Docker:
 
    ```bash
-   docker compose run --rm app python scripts/print_gateway_tools.py
+   docker compose run --rm app python -m backend.modules.ai.context_gateway.tools
    ```
-2. **Step B.** Approve only the product catalog tools, and expose them to the agent. Write `fetch_product_catalog_tools`. The app adds what it returns when it starts. Turn on **Developer mode**, ask "how many Nike products are there?", and look for the Context Gateway step.
+2. **Step B.** Approve only the four product catalog tools, and expose them to the assistant: put their names in the `product_catalog_tools` list in `tools.py`. The app adds what it returns when it starts. Turn on **Developer mode**, ask "how many Nike products are there?", and look for the Context Gateway step.
+
+   File: [`context_gateway/tools.py`](backend/modules/ai/context_gateway/tools.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 5b`
+   - With Docker: `docker compose run --rm app ./solve 5b`
+
+Full solution:
+
+- `./solve 5`
+- With Docker: `docker compose run --rm app ./solve 5`
 
 ## Resources
 

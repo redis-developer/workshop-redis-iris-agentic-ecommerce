@@ -32,4 +32,4 @@ Copy the **Endpoint** (`IRIS_AGENT_PLAYBOOKS_URL`) and the **Playbook ID** (`IRI
 
 ## You add no content by hand
 
-The seed script (`scripts/seed_iris.py`) publishes the shop's FAQs, such as the returns policy, and its Skills, such as how to compare products. After it runs, you can see them in the console, on the playbook's **Registry** tab.
+The seed scripts `scripts/seed_faqs.py` and `scripts/seed_skills.py` publish the shop's FAQs, such as the returns policy, and its Skills, such as how to compare products. After it runs, you can see them in the console, on the playbook's **Registry** tab.

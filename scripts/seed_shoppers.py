@@ -19,10 +19,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))  # so this file can import `backend` when it is run directly
 
-from redis.asyncio import Redis  # noqa: E402
+from redis.asyncio import Redis
 
-from backend.config import config  # noqa: E402
-from backend.modules.order.data.order_index import create_order_index  # noqa: E402
+from backend.config import config
+from backend.modules.order.data.order_index import create_order_index
 
 DATA_DIRECTORY = Path(__file__).parent.parent / "data"
 
