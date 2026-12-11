@@ -1,0 +1,15 @@
+{
+  "entryKey": "refund-timing",
+  "question": "How long does a refund take?",
+  "answer": "A refund goes back to the original payment method within 5 to 7 business days of us receiving the item. Your bank may need a few more days before it shows in your account.",
+  "intents": [
+    "when will I get my refund",
+    "how long do refunds take",
+    "refund time",
+    "where is my refund"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "topic": "refunds"
+  }
+}

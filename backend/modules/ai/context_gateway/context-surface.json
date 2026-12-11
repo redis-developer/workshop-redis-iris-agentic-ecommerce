@@ -1,0 +1,381 @@
+{
+  "title": "Shop",
+  "description": "The shop's records: products (name, brand, category, colours, sizes, price in rupees, rating and stock), shoppers with their carts, and orders with their items, events, shipment and return. Use it to find products and to check a shopper's cart and orders.",
+  "entities": [
+    {
+      "name": "Product",
+      "description": "A product in the catalogue. Search it by words in its name or description, and narrow it by brand, gender, category, colour, size, usage or price.",
+      "redis_key_template": "shop:product:{product_id}",
+      "fields": [
+        {
+          "name": "product_id",
+          "type": "int",
+          "description": "The product's number",
+          "is_key_component": true,
+          "redis_indices": []
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "description": "The product's full name, such as 'Men Black Revolution Running Shoes'",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "text",
+              "weight": 5
+            }
+          ]
+        },
+        {
+          "name": "brand",
+          "type": "str",
+          "description": "The brand, such as Nike or Roadster",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ]
+        },
+        {
+          "name": "gender",
+          "type": "str",
+          "description": "Who it is for: Men, Women, Unisex, Boys or Girls",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ],
+          "allowed_values": [
+            "Men",
+            "Women",
+            "Unisex",
+            "Boys",
+            "Girls"
+          ]
+        },
+        {
+          "name": "category",
+          "type": "str",
+          "description": "The broad kind of product: Apparel, Accessories or Footwear",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ],
+          "allowed_values": [
+            "Apparel",
+            "Accessories",
+            "Footwear"
+          ]
+        },
+        {
+          "name": "sub_category",
+          "type": "str",
+          "description": "A narrower kind inside the category: Topwear, Bottomwear, Dress, Shoes, Sandal, Flip Flops, Watches, Bags, Belts, Ties, Scarves, Headwear or Innerwear",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ],
+          "allowed_values": [
+            "Topwear",
+            "Bottomwear",
+            "Dress",
+            "Shoes",
+            "Sandal",
+            "Flip Flops",
+            "Watches",
+            "Bags",
+            "Belts",
+            "Ties",
+            "Scarves",
+            "Headwear",
+            "Innerwear"
+          ]
+        },
+        {
+          "name": "colours",
+          "type": "list[str]",
+          "description": "The colours of the product, such as Black, White or Navy Blue",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ]
+        },
+        {
+          "name": "sizes",
+          "type": "list[str]",
+          "description": "The sizes it comes in: XS to XL for tops and dresses, waist numbers 28 to 36 for bottoms, 6 to 11 for shoes and sandals, and One size for watches, bags, belts, ties, scarves and headwear",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ]
+        },
+        {
+          "name": "usage",
+          "type": "str",
+          "description": "What it is worn for: Casual, Sports, Formal, Ethnic or Smart Casual",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ],
+          "allowed_values": [
+            "Casual",
+            "Sports",
+            "Formal",
+            "Ethnic",
+            "Smart Casual"
+          ]
+        },
+        {
+          "name": "season",
+          "type": "str",
+          "description": "The season it is made for: Summer, Fall, Winter or Spring",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ],
+          "allowed_values": [
+            "Summer",
+            "Fall",
+            "Winter",
+            "Spring"
+          ]
+        },
+        {
+          "name": "price",
+          "type": "float",
+          "description": "The price in rupees",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "numeric",
+              "sortable": true
+            }
+          ]
+        },
+        {
+          "name": "rating",
+          "type": "float",
+          "description": "The average rating from 0 to 5",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "numeric",
+              "sortable": true
+            }
+          ]
+        },
+        {
+          "name": "stock_quantity",
+          "type": "int",
+          "description": "How many are in stock. 0 means sold out",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "numeric",
+              "sortable": true
+            }
+          ]
+        },
+        {
+          "name": "description",
+          "type": "str",
+          "description": "A short description of the product",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "text",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "image_url",
+          "type": "str",
+          "description": "The address of the product photo",
+          "is_key_component": false,
+          "redis_indices": []
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "Shopper",
+      "description": "A person who shops here. The shopper's id is the name they log in with. The record also holds the shopper's cart.",
+      "redis_key_template": "shop:shopper:{user_id}",
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "str",
+          "description": "The shopper's id: the name they log in with, in lower case",
+          "is_key_component": true,
+          "redis_indices": []
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "description": "The shopper's name",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "text",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "gender",
+          "type": "str",
+          "description": "The range the shopper usually buys from: Men or Women",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ],
+          "allowed_values": [
+            "Men",
+            "Women"
+          ]
+        },
+        {
+          "name": "cart",
+          "type": "object",
+          "description": "What the shopper has put aside to buy, not ordered yet. It has items, a list; each item has product_id, name, brand, unit_price in rupees, quantity and image_url",
+          "is_key_component": false,
+          "redis_indices": []
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "Order",
+      "description": "An order a shopper placed. It holds the total, where it stands, the products in it, what has happened to it, and its shipment and return when it has them.",
+      "redis_key_template": "shop:order:{order_id}",
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "int",
+          "description": "The order number, such as 1042",
+          "is_key_component": true,
+          "redis_indices": []
+        },
+        {
+          "name": "user_id",
+          "type": "str",
+          "description": "The id of the shopper who placed the order",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ]
+        },
+        {
+          "name": "status",
+          "type": "str",
+          "description": "Where the order stands: processing, confirmed, shipped, delivered or returned",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "tag"
+            }
+          ],
+          "allowed_values": [
+            "processing",
+            "confirmed",
+            "shipped",
+            "delivered",
+            "returned"
+          ]
+        },
+        {
+          "name": "item_count",
+          "type": "int",
+          "description": "How many items the order holds",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "numeric",
+              "sortable": true
+            }
+          ]
+        },
+        {
+          "name": "total",
+          "type": "float",
+          "description": "The order total in rupees",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "numeric",
+              "sortable": true
+            }
+          ]
+        },
+        {
+          "name": "placed_at",
+          "type": "int",
+          "description": "When the order was placed, as seconds since 1 January 1970",
+          "is_key_component": false,
+          "redis_indices": [
+            {
+              "type": "numeric",
+              "sortable": true
+            }
+          ]
+        },
+        {
+          "name": "items",
+          "type": "object",
+          "description": "The products in the order, a list. Each has product_id, name, brand, unit_price, quantity, image_url and line_total. unit_price and line_total are in rupees",
+          "is_key_component": false,
+          "redis_indices": []
+        },
+        {
+          "name": "events",
+          "type": "object",
+          "description": "What has happened to the order, a list with the oldest first. Each has status (placed, confirmed, packed, shipped, delivered, return_requested or refunded), at as seconds since 1 January 1970, and note. The last one is where the order stands now",
+          "is_key_component": false,
+          "redis_indices": []
+        },
+        {
+          "name": "shipment",
+          "type": "object",
+          "description": "The parcel, once one has been sent; missing before that. It has carrier, tracking_number, status (packed, shipped or delivered), expected_at and, once it has arrived, delivered_at, as seconds since 1 January 1970",
+          "is_key_component": false,
+          "redis_indices": []
+        },
+        {
+          "name": "return",
+          "type": "object",
+          "description": "The return, when the shopper asked for one; missing otherwise. It has status (requested, approved or refunded), reason, refund_amount in rupees and requested_at as seconds since 1 January 1970",
+          "is_key_component": false,
+          "redis_indices": []
+        }
+      ],
+      "relationships": [
+        {
+          "name": "shopper",
+          "target": "Shopper",
+          "description": "The shopper who placed the order",
+          "source_field": "user_id"
+        }
+      ]
+    }
+  ],
+  "entity_count": 3
+}

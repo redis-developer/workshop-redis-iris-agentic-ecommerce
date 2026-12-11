@@ -1,0 +1,13 @@
+.memory-list { padding: 16px; font-size: 14px; overflow-y: auto; flex: 1; }
+.memory-section + .memory-section { margin-top: 22px; }
+.memory-section h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+.memory-kind { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.memory-empty { font-size: 13px; color: var(--muted); }
+#session-summary { padding: 10px 12px; border-radius: 8px; background: var(--page); line-height: 1.45; }
+.memory-item { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+.memory-actions { margin-top: 22px; }
+#session-list { display: grid; gap: 8px; }
+.session-button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; cursor: pointer; }
+.session-button:hover { border-color: var(--accent); }
+.session-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-time { flex: none; font-size: 11.5px; color: var(--muted); font-family: var(--mono); }

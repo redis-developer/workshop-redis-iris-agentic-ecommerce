@@ -1,0 +1,20 @@
+/* what the assistant found, next to the chat */
+.hero { max-width: 760px; margin: 28px auto; text-align: center; }
+.hero-banner { position: relative; overflow: hidden; border-radius: 18px; padding: 34px 28px 30px; color: #fff; background: radial-gradient(circle at 12% 18%, #ff6a5c 0, transparent 42%), radial-gradient(circle at 88% 90%, #2f6fed 0, transparent 46%), linear-gradient(135deg, #163341, #24485c); box-shadow: 0 10px 30px rgba(22, 51, 65, 0.22); }
+.hero-banner .spark { font-size: 34px; line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.35)); }
+.hero-banner h2 { font-size: 30px; letter-spacing: -0.5px; margin: 0 0 8px; }
+.hero-lead { color: #d5e4ec; margin: 0 auto; max-width: 520px; font-size: 15px; line-height: 1.5; }
+.hero-caps { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.hero-caps li { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 20px; padding: 5px 12px; font-size: 12.5px; }
+.try-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 26px 0 12px; }
+.try-asking { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; text-align: left; }
+.try-asking li { display: flex; }
+.try-asking button { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 14px 16px; text-align: left; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s; }
+.try-asking button:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 20px rgba(22, 51, 65, 0.12); }
+.try-asking .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); display: grid; place-items: center; font-size: 17px; }
+.try-asking .lbl { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+.try-asking .txt { font-size: 14px; color: var(--ink); line-height: 1.4; }
+.canvas-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.canvas-head h2 { font-size: 18px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip.assistant { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }

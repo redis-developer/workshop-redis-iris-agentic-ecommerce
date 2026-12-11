@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RediToWear</title>
+    <link rel="icon" type="image/svg+xml" href="/icons/redis-iris.svg" />
+    <meta name="author" content="Ashwin Hariharan" />
+    <!-- One style sheet for each part of the page. The one for narrow screens comes last, so that it wins. -->
+    <link rel="stylesheet" href="/styles/themes/default/theme.css" />
+    <link rel="stylesheet" href="/styles/themes/default/layout.css" />
+    <link rel="stylesheet" href="/styles/themes/default/login.css" />
+    <link rel="stylesheet" href="/styles/themes/default/filters.css" />
+    <link rel="stylesheet" href="/styles/themes/default/shop.css" />
+    <link rel="stylesheet" href="/styles/themes/default/cart.css" />
+    <link rel="stylesheet" href="/styles/themes/default/orders.css" />
+    <link rel="stylesheet" href="/styles/themes/default/dialogs.css" />
+    <link rel="stylesheet" href="/styles/themes/default/canvas.css" />
+    <link rel="stylesheet" href="/styles/themes/default/chat.css" />
+    <link rel="stylesheet" href="/styles/themes/default/attachments.css" />
+    <link rel="stylesheet" href="/styles/themes/default/memory.css" />
+    <link rel="stylesheet" href="/styles/themes/default/responsive.css" />
+
+    <!-- Short names for the folders of the scripts, and for the markdown library that turns the assistant's markdown into HTML -->
+    <script type="importmap">
+    {
+        "imports": {
+            "@modules/": "/modules/",
+            "@components/": "/modules/components/",
+            "@services/": "/modules/services/",
+            "@utils/": "/modules/utils/",
+            "marked": "/libraries/marked/marked.esm.js"
+        }
+    }
+    </script>
+    <script type="module" src="/modules/app.js"></script>
+</head>
+<body>
+<header class="top" id="top" hidden>
+    <h1><img class="logo" src="/icons/redis-iris.svg" alt="" width="28" height="28" /><span class="brand-name"><span class="brand-red">Redi</span>ToWear</span></h1>
+    <p class="subtitle">Redis Iris workshop</p>
+    <a class="exercise-map-link" href="/architecture.html" target="_blank" rel="noopener noreferrer">Exercise map ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+    <nav class="tabs" aria-label="Screens">
+        <button type="button" data-screen="shop" aria-current="true">Shop</button>
+        <button type="button" data-screen="assistant">✦ Assistant</button>
+    </nav>
+    <nav class="tabs account" aria-label="Your account">
+        <button type="button" data-screen="cart">Cart <data class="count" id="cart-count" value="0">0</data></button>
+        <button type="button" data-screen="orders">Orders</button>
+        <details class="profile" id="profile">
+            <summary id="persona-name"></summary>
+            <menu>
+                <li>
+                    <label class="devtoggle">
+                        <input type="checkbox" role="switch" id="dev-toggle" />
+                        <span class="track" aria-hidden="true"></span>
+                        <span class="label">Developer mode</span>
+                    </label>
+                </li>
+                <li><button type="button" id="sign-out">Sign out</button></li>
+            </menu>
+        </details>
+    </nav>
+</header>
+
+<main id="main" class="mode-login">
+    <section class="login" id="login" aria-labelledby="login-title" hidden>
+        <header class="login-intro">
+            <p class="login-brand"><img class="logo" src="/icons/redis-iris.svg" alt="" width="30" height="30" /><span class="brand-name"><span class="brand-red">Redi</span>ToWear</span></p>
+            <h2 id="login-title">Find what you will wear next</h2>
+            <p>Describe it in your own words, and find it fast.</p>
+            <ul class="login-points">
+                <li>Search by the words you type, or by what you mean</li>
+                <li>Narrow down by brand, size, colour and price</li>
+                <li>Add to your cart, place orders and return them</li>
+            </ul>
+        </header>
+        <section class="login-choose" aria-labelledby="choose-title">
+            <h3 id="choose-title">Pick one of these default personas</h3>
+            <p class="muted">Each one already has past orders and preferences.</p>
+            <ul class="shopper-list">
+                <li><button type="button" class="shopper-button" data-shopper="ashwin"><span class="avatar" aria-hidden="true">A</span>Ashwin</button></li>
+                <li><button type="button" class="shopper-button" data-shopper="bhavana"><span class="avatar" aria-hidden="true">B</span>Bhavana</button></li>
+                <li><button type="button" class="shopper-button" data-shopper="prasan"><span class="avatar" aria-hidden="true">P</span>Prasan</button></li>
+            </ul>
+            <form id="login-form">
+                <label for="login-name">Or start fresh with your own name</label>
+                <p class="login-field">
+                    <input id="login-name" type="text" autocomplete="off" required />
+                    <button type="submit" class="btn">Continue</button>
+                </p>
+            </form>
+            <output id="login-error" role="alert"></output>
+        </section>
+    </section>
+    <aside id="sidebar" aria-label="Filters" hidden></aside>
+    <section class="screen" id="screen" hidden></section>
+    <aside class="chat" id="chat" aria-label="Shopping assistant">
+        <header class="chat-head">
+            <h2>Shopping assistant</h2>
+            <nav class="chat-tabs" id="chat-tabs" aria-label="Assistant views">
+                <button type="button" data-pane="chat" aria-current="true" aria-controls="messages">Chat</button>
+                <button type="button" data-pane="memory" aria-controls="memory-pane">Memory</button>
+            </nav>
+            <button type="button" class="chat-toggle" id="chat-toggle" aria-expanded="true" aria-controls="screen" aria-label="Minimize chat" title="Minimize chat">
+                <svg class="icon-minimize" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <svg class="icon-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+        </header>
+        <ol class="messages" id="messages" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></ol>
+        <section class="memory-list" id="memory-pane" aria-label="Memory" hidden>
+            <section class="memory-section" aria-labelledby="prefs-title">
+                <h3 id="prefs-title">Saved preferences<span class="dev-only memory-kind"> · semantic memory</span></h3>
+                <ul id="memory-items"></ul>
+                <p class="memory-empty" id="prefs-empty" hidden>Nothing saved yet. Tell me a preference and I will remember it.</p>
+            </section>
+            <section class="memory-section" aria-labelledby="events-title">
+                <h3 id="events-title">Past events<span class="dev-only memory-kind"> · episodic memory</span></h3>
+                <ul id="event-items"></ul>
+                <p class="memory-empty" id="events-empty" hidden>Nothing yet. Orders and returns you make are remembered here.</p>
+            </section>
+            <section class="memory-section" aria-labelledby="summary-title">
+                <h3 id="summary-title">Summary of this conversation</h3>
+                <p id="session-summary" hidden></p>
+                <p class="memory-empty" id="summary-empty">The summary appears once the conversation gets long.</p>
+            </section>
+            <section class="memory-section" aria-labelledby="sessions-title">
+                <h3 id="sessions-title">Earlier conversations<span class="dev-only memory-kind"> · short-term memory</span></h3>
+                <ol id="session-list"></ol>
+                <p class="memory-empty" id="sessions-empty" hidden>No earlier conversations yet.</p>
+            </section>
+            <p class="memory-actions"><button type="button" class="link" id="new-chat">Start a new conversation</button></p>
+        </section>
+        <ul class="suggest" id="suggest" aria-label="Suggested prompts"></ul>
+        <form class="composer" id="composer">
+            <label class="visually-hidden" for="composer-input">Message the shopping assistant</label>
+            <input id="composer-input" type="text" placeholder="Ask about products, your cart or your orders" autocomplete="off" />
+            <button type="submit" id="composer-send">Send</button>
+        </form>
+    </aside>
+</main>
+
+<footer class="site-footer">
+    <p><a href="https://github.com/redis-developer/workshop-redis-iris-agentic-ecommerce/issues/new" target="_blank" rel="noopener noreferrer">Open an issue on GitHub<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
+</footer>
+
+<output class="notice" id="notice" role="status"></output>
+
+<dialog id="return-dialog" aria-labelledby="return-title">
+    <form id="return-form">
+        <h2 id="return-title">Return order <span id="return-order"></span></h2>
+        <p class="muted">The refund goes back to your original payment method.</p>
+        <label for="return-reason">Why are you returning it?</label>
+        <textarea id="return-reason" rows="3" required></textarea>
+        <label class="check">
+            <input type="checkbox" id="return-unworn" required />
+            The items are unworn and still have their tags.
+        </label>
+        <output id="return-error" role="alert"></output>
+        <menu>
+            <li><button type="button" id="return-cancel">Cancel</button></li>
+            <li><button type="submit" class="btn">Start return</button></li>
+        </menu>
+    </form>
+</dialog>
+
+<dialog id="product-dialog" aria-labelledby="product-title">
+    <article class="product">
+        <figure><img id="product-photo" alt="" /></figure>
+        <section aria-label="Product details">
+            <header>
+                <h2 id="product-title"></h2>
+                <p class="muted" id="product-brand"></p>
+            </header>
+            <p><data id="product-price"></data> <span class="muted" id="product-rating"></span></p>
+            <p id="product-stock" class="stock" hidden></p>
+            <section id="product-details" aria-label="Description"></section>
+            <dl>
+                <dt>Colours</dt><dd id="detail-colours"></dd>
+                <dt>Sizes</dt><dd id="detail-sizes"></dd>
+                <dt>Category</dt><dd id="detail-category"></dd>
+                <dt>Usage</dt><dd id="detail-usage"></dd>
+                <dt>Season</dt><dd id="detail-season"></dd>
+            </dl>
+            <menu>
+                <li><button type="button" id="product-close">Close</button></li>
+                <li><button type="button" class="btn" id="product-add">Add to cart</button></li>
+            </menu>
+        </section>
+    </article>
+</dialog>
+
+<!-- Repeated markup lives here, in templates. The script clones a template and fills it in. -->
+
+<!-- Shop screen -->
+<template id="shop-template">
+    <section aria-labelledby="shop-title">
+        <h2 class="visually-hidden" id="shop-title">Products</h2>
+        <form class="toolbar" id="search-form" role="search" aria-label="Search products">
+            <label class="visually-hidden" for="search-text">Search products</label>
+            <input id="search-text" type="search" placeholder="Search products, for example a navy shirt for work" />
+            <menu class="pair">
+                <li><button type="submit" class="searchgo">Search</button></li>
+                <li><button type="button" class="askai" data-go-assistant>✦ Ask AI</button></li>
+            </menu>
+            <label class="visually-hidden" for="sort">Sort by</label>
+            <select id="sort">
+                <option value="relevance">Best match</option>
+                <option value="rating">Top rated</option>
+                <option value="price_low">Price: low to high</option>
+                <option value="price_high">Price: high to low</option>
+            </select>
+        </form>
+        <ul class="chips" id="active-chips" aria-label="Active filters"></ul>
+        <p class="search-info">
+            <output id="result-count"></output>
+            <span class="dev-only" id="search-details"></span>
+        </p>
+        <ul class="grid" id="grid"></ul>
+        <p class="note" id="no-results" hidden>No products match these filters.</p>
+        <p class="more" id="more" hidden><button type="button" id="load-more">Load more</button></p>
+    </section>
+</template>
+
+<template id="product-card-template">
+    <li>
+        <article class="card">
+            <figure class="thumb" data-open><img loading="lazy" alt="" /></figure>
+            <header class="card-head">
+                <h3 class="pname"><button type="button" class="open" data-open></button></h3>
+                <p class="brand"></p>
+            </header>
+            <data class="price"></data>
+            <p class="meta"></p>
+            <p class="stock" hidden></p>
+            <p class="dev-only scores" hidden></p>
+            <button type="button" class="add">Add to cart</button>
+        </article>
+    </li>
+</template>
+
+<template id="chip-template">
+    <li class="chip"><span class="chip-text"></span><button type="button">×</button></li>
+</template>
+
+<!-- Filters -->
+<template id="sidebar-template">
+    <details class="filters" id="filters" open>
+        <summary>Filters</summary>
+        <form id="filters-form" aria-label="Product filters">
+            <menu class="side-head">
+                <li><button type="button" id="filter-reset">Reset all</button></li>
+            </menu>
+            <label class="check"><input type="checkbox" id="in-stock" /> In stock only</label>
+            <p class="price-block"><label for="filter-price">Max price</label> <output id="price-label" for="filter-price"></output></p>
+            <input id="filter-price" type="range" step="100" />
+        </form>
+    </details>
+</template>
+<template id="filter-group-template">
+    <details class="filter-group">
+        <summary></summary>
+        <fieldset>
+            <legend class="visually-hidden"></legend>
+            <ul class="options"></ul>
+        </fieldset>
+    </details>
+</template>
+<template id="option-template">
+    <li><label class="option"><input type="checkbox" /><span class="option-name"></span></label></li>
+</template>
+
+<!-- A section of a product's description -->
+<template id="detail-template">
+    <section class="detail">
+        <h3 class="detail-heading"></h3>
+        <p class="detail-text"></p>
+    </section>
+</template>
+
+<!-- Cart -->
+<template id="cart-template">
+    <section class="panel" aria-labelledby="cart-title">
+        <h2 class="panel-title" id="cart-title">Your cart</h2>
+        <ul class="lines"></ul>
+        <p class="empty" hidden>Your cart is empty.</p>
+        <p class="row total" hidden><strong>Total</strong><data class="cart-total"></data></p>
+        <button type="button" class="btn" id="checkout">Place order</button>
+    </section>
+</template>
+<template id="cart-line-template">
+    <li class="line">
+        <img alt="" />
+        <p class="line-text"><strong class="line-name"></strong><span class="line-brand"></span><small class="line-quantity"></small></p>
+        <data class="line-total"></data>
+        <button type="button" class="link" data-remove-line>Remove</button>
+    </li>
+</template>
+
+<!-- Orders -->
+<template id="orders-template">
+    <section aria-labelledby="orders-title">
+        <h2 class="visually-hidden" id="orders-title">Your orders</h2>
+        <ol class="orders"></ol>
+        <p class="note" hidden>You have no orders yet.</p>
+    </section>
+</template>
+<template id="order-template">
+    <li>
+        <article class="panel">
+            <header class="row">
+                <h3 class="order-title"></h3>
+                <p class="status"></p>
+            </header>
+            <p class="muted">Placed <time class="placed"></time> · <data class="order-total"></data></p>
+            <ul class="lines"></ul>
+            <p class="shipment muted" hidden></p>
+            <p class="return-info" hidden></p>
+            <ol class="timeline" aria-label="What has happened to this order"></ol>
+            <button type="button" class="btn" data-return hidden>Return this order</button>
+        </article>
+    </li>
+</template>
+<template id="order-line-template">
+    <li class="line">
+        <img alt="" />
+        <p class="line-text"><strong class="line-name"></strong><span class="line-brand"></span><small class="line-quantity"></small></p>
+        <data class="line-total"></data>
+    </li>
+</template>
+<!-- Assistant: the welcome and what the assistant found, shown next to the chat -->
+<template id="hero-template">
+    <section class="hero" aria-labelledby="hero-title">
+        <header class="hero-banner">
+            <p class="spark" aria-hidden="true">✦</p>
+            <h2 id="hero-title">What are we shopping for today?</h2>
+            <p class="hero-lead">Describe a product or an occasion. The assistant searches the shop for you, and can tell you what is in your cart and where your orders are.</p>
+            <ul class="hero-caps">
+                <li>🔎 Smart search</li>
+                <li>🛒 Your cart</li>
+                <li>📦 Your orders</li>
+            </ul>
+        </header>
+        <h3 class="try-title">Try asking</h3>
+        <ul class="try-asking"></ul>
+    </section>
+</template>
+<template id="prompt-template">
+    <li><button type="button" data-suggest><span class="ico" aria-hidden="true"></span><span class="lbl"></span><span class="txt"></span></button></li>
+</template>
+<template id="results-template">
+    <section aria-labelledby="results-title">
+        <header class="canvas-head">
+            <h2 id="results-title"></h2>
+            <ul class="chips" aria-label="What the assistant searched for"></ul>
+        </header>
+        <ul class="grid"></ul>
+        <p class="note" hidden>The assistant found no products for this.</p>
+    </section>
+</template>
+
+<!-- Chat -->
+<template id="suggestion-template">
+    <li><button type="button" data-suggest></button></li>
+</template>
+<template id="message-template">
+    <li class="msg"><p class="bubble"></p></li>
+</template>
+<template id="steps-template">
+    <li class="steps"><ol class="step-list" aria-label="What the assistant did"></ol></li>
+</template>
+<template id="step-template">
+    <li class="step running">
+        <p class="step-line">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="friendly-label"></span>
+            <span class="dev-only step-label"></span>
+            <span class="dev-only service"></span>
+            <time class="dev-only duration" hidden></time>
+        </p>
+        <p class="step-summary" hidden></p>
+        <p class="dev-only step-info" hidden></p>
+    </li>
+</template>
+<template id="attach-template">
+    <li class="attach">
+        <ul class="attach-cards"></ul>
+    </li>
+</template>
+<template id="mini-template">
+    <li class="mini">
+        <img class="mini-photo" alt="" />
+        <p class="text"><strong class="mini-brand"></strong> <span class="mini-name"></span> · <data class="mini-price"></data></p>
+        <button type="button" data-add>Add</button>
+    </li>
+</template>
+<template id="memory-item-template">
+    <li class="memory-item"><p class="memory-text"></p></li>
+</template>
+<template id="session-template">
+    <li><button type="button" class="session-button"><span class="session-title"></span><time class="session-time"></time></button></li>
+</template>
+<template id="reply-footer-template">
+    <li class="reply-footer dev-only">
+        <details class="response-info">
+            <summary><time class="response-time"></time><data class="token-total"></data></summary>
+            <dl class="usage"></dl>
+        </details>
+    </li>
+</template>
+
+<template id="event-template">
+    <li class="event"><p class="event-text"></p><time class="when"></time></li>
+</template>
+</body>
+</html>

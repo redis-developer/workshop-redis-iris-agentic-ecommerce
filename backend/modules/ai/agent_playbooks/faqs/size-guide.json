@@ -1,0 +1,15 @@
+{
+  "entryKey": "size-guide",
+  "question": "How do your sizes run?",
+  "answer": "Tops run true to size: S fits a chest of 36 to 38 inches, M 38 to 40, L 40 to 42 and XL 42 to 44. Bottoms are sized by the waist in inches. Shoes use UK and India sizes, and if you are between two sizes we suggest the larger one.",
+  "intents": [
+    "size chart",
+    "what size should I get",
+    "do the shoes run small",
+    "how does sizing work"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "topic": "sizes"
+  }
+}

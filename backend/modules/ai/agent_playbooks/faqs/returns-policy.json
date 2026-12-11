@@ -1,0 +1,15 @@
+{
+  "entryKey": "returns-policy",
+  "question": "What is your returns policy?",
+  "answer": "You can return most items within 30 days of delivery for a full refund to the original payment method. Items must be unworn, with their tags attached, and shoes must be in their box. To start a return, open the order on the Orders screen, or ask the assistant to start one for you.",
+  "intents": [
+    "can I return something",
+    "how long do I have to return",
+    "return window",
+    "returns"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "topic": "returns"
+  }
+}

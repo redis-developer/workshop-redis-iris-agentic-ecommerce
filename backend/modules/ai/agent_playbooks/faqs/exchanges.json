@@ -1,0 +1,15 @@
+{
+  "entryKey": "exchanges",
+  "question": "Can I exchange an item for a different size or colour?",
+  "answer": "We do not swap items directly. To change a size or colour, return the item within 30 days and place a new order for the one you want. Returns are free, so you only pay for the new item once your refund is on its way.",
+  "intents": [
+    "can I exchange this",
+    "swap for a different size",
+    "change the colour",
+    "wrong size, what do I do"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "topic": "exchanges"
+  }
+}

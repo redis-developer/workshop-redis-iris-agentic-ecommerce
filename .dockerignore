@@ -1,0 +1,13 @@
+# Left out of every image, so your keys and your own files never go into one
+.git
+.venv
+.env
+.env.*
+!.env.example
+.claude
+__pycache__
+.ruff_cache
+.mypy_cache
+.DS_Store
+# The products and their photos are mounted into the container, so they do not need to be sent to build the image
+data

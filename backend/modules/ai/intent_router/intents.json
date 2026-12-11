@@ -1,0 +1,156 @@
+{
+  "description": "What each message is about. The shopping assistant matches every message here first, and the target says which handler deals with it.",
+  "intents": [
+    {
+      "name": "search_products",
+      "description": "The shopper wants to find products: a kind of item, a brand, a colour, a price range or an occasion.",
+      "target": {
+        "type": "tool",
+        "ref": "search_products"
+      },
+      "examples": [
+        "show me running shoes",
+        "I'm looking for a navy casual shirt",
+        "any black sneakers under 3000",
+        "find women's kurtas",
+        "do you have formal trousers",
+        "show me watches for men",
+        "what jackets do you have",
+        "I need a backpack for my laptop",
+        "something to wear to a wedding",
+        "cheap sports shoes please",
+        "any Nike t-shirts",
+        "find me something casual for the weekend"
+      ]
+    },
+    {
+      "name": "compare_products",
+      "description": "The shopper wants products put side by side, or help choosing between them.",
+      "target": {
+        "type": "handler",
+        "ref": "compare_products"
+      },
+      "examples": [
+        "compare these two",
+        "which one should I buy",
+        "what's the difference between the Nike and the Adidas",
+        "help me choose between these shoes",
+        "is the first one better than the second",
+        "compare the watches",
+        "which of these is the best value",
+        "put these side by side"
+      ]
+    },
+    {
+      "name": "add_to_cart",
+      "description": "The shopper wants a product put in the cart, without placing the order yet.",
+      "target": {
+        "type": "tool",
+        "ref": "add_to_cart"
+      },
+      "examples": [
+        "add the first one to my cart",
+        "put the Nike shoes in the cart",
+        "I'll take the blue jeans",
+        "add this to my cart",
+        "add the second one",
+        "put two of these in my basket",
+        "add it to the cart"
+      ]
+    },
+    {
+      "name": "place_order",
+      "description": "The shopper wants to buy what is in the cart now, or a product they name.",
+      "target": {
+        "type": "tool",
+        "ref": "place_order"
+      },
+      "min_score": 0.8,
+      "examples": [
+        "place the order",
+        "buy it now",
+        "checkout please",
+        "order the Nike shoes",
+        "yes, go ahead and order it",
+        "I want to buy these",
+        "complete my purchase",
+        "order what's in my cart",
+        "add the first one and order it"
+      ]
+    },
+    {
+      "name": "order_status",
+      "description": "The shopper asks where an order is, or what state it is in.",
+      "target": {
+        "type": "tool",
+        "ref": "get_orders"
+      },
+      "examples": [
+        "where is my order",
+        "has my order shipped",
+        "track my parcel",
+        "when will my order arrive",
+        "what's the status of order 1042",
+        "show me my orders",
+        "did my order go through",
+        "what did I order last time"
+      ]
+    },
+    {
+      "name": "start_return",
+      "description": "The shopper wants to send an item back or get a refund for something they bought.",
+      "target": {
+        "type": "tool",
+        "ref": "start_return"
+      },
+      "examples": [
+        "I want to return my shirt",
+        "send this back please",
+        "start a return for order 1043",
+        "I need a refund for the watch",
+        "the shoes don't fit, I want to return them",
+        "can I return the kurta I bought",
+        "I'd like my money back"
+      ]
+    },
+    {
+      "name": "shop_policy",
+      "description": "A question about the shop's policies: returns, refunds, exchanges, delivery, payment or sizes.",
+      "target": {
+        "type": "tool",
+        "ref": "shop_policy"
+      },
+      "examples": [
+        "what is your returns policy",
+        "how long do I have to return something",
+        "how long do refunds take",
+        "can I exchange an item",
+        "how long does delivery take",
+        "which payment methods do you accept",
+        "do you take UPI",
+        "how do your sizes run",
+        "is there a size chart",
+        "do you offer cash on delivery"
+      ]
+    },
+    {
+      "name": "off_topic",
+      "description": "Anything that is not about shopping here: poems, weather, news, coding help, general knowledge.",
+      "target": {
+        "type": "handler",
+        "ref": "off_topic"
+      },
+      "min_score": 0.85,
+      "examples": [
+        "write me a poem about the weather",
+        "tell me a joke",
+        "who won the cricket match yesterday",
+        "what's the capital of France",
+        "help me write a cover letter",
+        "what's the weather like today",
+        "explain how photosynthesis works",
+        "give me a recipe for biryani"
+      ]
+    }
+  ]
+}

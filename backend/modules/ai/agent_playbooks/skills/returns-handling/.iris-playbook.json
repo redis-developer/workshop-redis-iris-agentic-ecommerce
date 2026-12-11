@@ -1,0 +1,11 @@
+{
+  "intents": [
+    "return an item",
+    "send this back",
+    "I want a refund"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "kind": "returns"
+  }
+}

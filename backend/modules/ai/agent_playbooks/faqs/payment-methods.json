@@ -1,0 +1,15 @@
+{
+  "entryKey": "payment-methods",
+  "question": "Which payment methods do you accept?",
+  "answer": "We accept credit and debit cards, UPI and net banking. Cash on delivery is available for orders under ₹5,000.",
+  "intents": [
+    "what payment methods do you take",
+    "can I pay with UPI",
+    "cash on delivery",
+    "do you accept cards"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "topic": "payment"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "intents": [
+    "compare these products",
+    "which one should I buy",
+    "help me choose"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "kind": "compare"
+  }
+}

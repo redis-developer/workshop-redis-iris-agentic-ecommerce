@@ -1,0 +1,127 @@
+{
+  "description": "The three shoppers you can log in as. The id is the name typed on the login screen, and it is also the owner of their memories. Each has what they like (written to Agent Memory as a shopper_preference) and past orders (written to the shop as orders, with their items, events, shipments and returns). These shoppers are made up.",
+  "shoppers": [
+    {
+      "id": "ashwin",
+      "name": "Ashwin",
+      "gender": "Men",
+      "preferences": {
+        "interests": [
+          "casual",
+          "sports"
+        ],
+        "sizes": [
+          "tops M",
+          "bottoms 32",
+          "shoes 9"
+        ],
+        "favourite_brands": [
+          "Nike",
+          "Puma"
+        ],
+        "unwanted": [
+          "yellow",
+          "orange",
+          "sleeveless tops"
+        ],
+        "budget": "mid",
+        "standing_instructions": [
+          "Show cushioned running shoes first"
+        ]
+      },
+      "past_orders": [
+        {
+          "order_id": 1042,
+          "date": "2026-11-20",
+          "product_id": 10005,
+          "status": "delivered"
+        }
+      ]
+    },
+    {
+      "id": "bhavana",
+      "name": "Bhavana",
+      "gender": "Women",
+      "preferences": {
+        "interests": [
+          "casual",
+          "formal"
+        ],
+        "sizes": [
+          "tops S",
+          "bottoms 28",
+          "shoes 6"
+        ],
+        "favourite_brands": [
+          "Murcia",
+          "ESPRIT"
+        ],
+        "unwanted": [
+          "grey",
+          "synthetic fabrics"
+        ],
+        "budget": "mid",
+        "standing_instructions": [
+          "Only show women's ranges",
+          "Prefer cotton and linen"
+        ]
+      },
+      "past_orders": [
+        {
+          "order_id": 1043,
+          "date": "2026-11-12",
+          "product_id": 10196,
+          "status": "delivered"
+        },
+        {
+          "order_id": 1046,
+          "date": "2026-11-05",
+          "product_id": 10130,
+          "status": "returned"
+        }
+      ]
+    },
+    {
+      "id": "prasan",
+      "name": "Prasan",
+      "gender": "Men",
+      "preferences": {
+        "interests": [
+          "formal",
+          "casual"
+        ],
+        "sizes": [
+          "tops L",
+          "bottoms 34",
+          "shoes 10"
+        ],
+        "favourite_brands": [
+          "Indigo Nation",
+          "Wrangler"
+        ],
+        "unwanted": [
+          "pink",
+          "oversized fits"
+        ],
+        "budget": "high",
+        "standing_instructions": [
+          "Avoid anything that needs dry cleaning"
+        ]
+      },
+      "past_orders": [
+        {
+          "order_id": 1044,
+          "date": "2026-10-30",
+          "product_id": 10787,
+          "status": "delivered"
+        },
+        {
+          "order_id": 1045,
+          "date": "2026-12-04",
+          "product_id": 11100,
+          "status": "shipped"
+        }
+      ]
+    }
+  ]
+}

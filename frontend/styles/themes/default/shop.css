@@ -1,0 +1,44 @@
+/* shop */
+.toolbar { display: flex; gap: 10px; margin-bottom: 12px; }
+.toolbar input[type="search"] { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #fff; }
+.toolbar select { appearance: none; border: 1px solid var(--line); border-radius: 10px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23333' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; padding: 0 36px 0 14px; }
+.toolbar select:disabled { opacity: 0.5; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chips:empty { margin-bottom: 0; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 3px 10px; font-size: 12.5px; display: inline-flex; gap: 6px; align-items: center; }
+.chip button { border: 0; background: transparent; cursor: pointer; color: var(--muted); font-size: 14px; padding: 0; line-height: 1; }
+.search-info { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.search-info strong { color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.grid > li { display: flex; }
+.card { display: flex; flex-direction: column; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: box-shadow 0.15s; }
+.card:hover { box-shadow: 0 4px 14px rgba(22, 51, 65, 0.1); }
+.card > :not(.thumb) { margin-inline: 12px; }
+.thumb { aspect-ratio: 3 / 4; background: var(--page); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-head { display: flex; flex-direction: column; margin-top: 10px; }
+.brand { font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; }
+.pname { font-size: 13.5px; font-weight: 700; line-height: 1.3; min-height: 35px; }
+.open { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.open:hover { text-decoration: underline; }
+.thumb[data-open] { cursor: pointer; }
+.price { display: block; font-weight: 700; font-size: 14px; }
+.meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.stock { font-size: 12px; color: var(--amber); margin-top: 4px; }
+.scores { font-family: var(--mono); font-size: 10.5px; color: var(--muted); line-height: 1.5; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.add { margin-top: auto; margin-bottom: 12px; border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 8px; padding: 6px; font-size: 13px; cursor: pointer; }
+.card .meta + .add, .card .stock + .add, .card .scores + .add { margin-top: 10px; }
+.add:hover:not(:disabled) { background: var(--navy); color: #fff; }
+.add:disabled { opacity: 0.4; cursor: default; }
+.note { font-size: 13px; color: var(--muted); margin-top: 18px; }
+.more { display: flex; justify-content: center; margin: 22px 0 8px; }
+.more button { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 8px; padding: 9px 22px; font-size: 14px; cursor: pointer; }
+.more button:hover { background: var(--navy); color: #fff; }
+
+/* the search button next to Ask AI */
+.pair { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; flex: none; }
+.pair li { display: flex; }
+.pair button { border: 0; padding: 10px 16px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.pair .searchgo { background: var(--navy); color: #fff; font-weight: 600; }
+.pair .askai { background: #fff; color: var(--accent); font-weight: 600; }
+.pair .askai:hover { background: var(--accent-soft); }

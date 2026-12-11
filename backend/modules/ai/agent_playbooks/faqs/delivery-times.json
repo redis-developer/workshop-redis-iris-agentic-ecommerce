@@ -1,0 +1,15 @@
+{
+  "entryKey": "delivery-times",
+  "question": "How long does delivery take?",
+  "answer": "Orders are packed within 1 to 2 business days and delivered within 3 to 6 business days after that, depending on where you live.",
+  "intents": [
+    "how long will delivery take",
+    "when will it arrive",
+    "delivery time",
+    "shipping time"
+  ],
+  "attributes": {
+    "audience": "shopper",
+    "topic": "delivery"
+  }
+}
